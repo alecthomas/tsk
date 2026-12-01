@@ -1,0 +1,65 @@
+[[case]]
+name = "hexagonal"
+dir = "hexagonal"
+packages = ["./..."]
+[case.config]
+preset = "hexagonal"
+layers = [
+  { name = "domain", packages = ["internal/{order,billing}"] },
+  { name = "shared", packages = ["internal/kernel"] },
+  { name = "adapter", packages = ["internal/*"] },
+]
+groups = [{ name = "libraries", packages = ["example.org/money"] }]
+
+[[case]]
+name = "layered"
+dir = "layered"
+packages = ["./..."]
+[case.config]
+preset = "layered"
+layers = [
+  { name = "presentation", packages = ["internal/web"] },
+  { name = "application", packages = ["internal/service"] },
+  { name = "domain", packages = ["internal/model"] },
+  { name = "infrastructure", packages = ["internal/store"] },
+]
+
+[[case]]
+name = "custom"
+dir = "custom"
+packages = ["./..."]
+[case.config]
+preset = "modular"
+strict = true
+layers = [
+  { name = "module", packages = ["modules/*"] },
+  { name = "shared", packages = ["shared"], may-import = ["std"] },
+  { name = "tool", packages = ["tools/*"], may-import = ["encoders"], may-import-in-tests = ["module", "std"] },
+]
+groups = [{ name = "encoders", packages = ["encoding"] }]
+
+# The remaining presets, each with an inner layer that imports an outer one.
+
+[[case]]
+name = "onion"
+dir = "presets"
+packages = ["./..."]
+[case.config]
+preset = "onion"
+layers = [{ name = "domain-model", packages = ["inner"] }, { name = "adapter", packages = ["outer"] }]
+
+[[case]]
+name = "clean"
+dir = "presets"
+packages = ["./..."]
+[case.config]
+preset = "clean"
+layers = [{ name = "entity", packages = ["inner"] }, { name = "framework", packages = ["outer"] }]
+
+[[case]]
+name = "mvc"
+dir = "presets"
+packages = ["./..."]
+[case.config]
+preset = "mvc"
+layers = [{ name = "model", packages = ["inner"], may-import = ["std"] }, { name = "controller", packages = ["outer"] }]

@@ -10,6 +10,7 @@ turn on others with `enable`. `tsk config` documents each linter's options.
 
 | Linter | Reports |
 |---|---|
+| `architecture` | Imports that break a model of layers, configured directly or from a preset: layered, hexagonal, onion, clean, mvc, or modular. Off by default. |
 | `encapsulation` | Private-field access and construction outside a struct's API. |
 | `lockguard` | Fields of structs with a mutex, and variables after one, accessed without holding it when they change after construction. |
 | `nolintlint` | Ill-formed or insufficient `//nolint` directives. An original implementation of golangci-lint's nolintlint, which is GPL-3.0, with its options and messages, except that unused directives are not reported. |
