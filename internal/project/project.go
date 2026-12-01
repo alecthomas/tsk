@@ -315,12 +315,14 @@ func (p *Project) Describe(names []string) ([]docs.Analyzer, error) {
 			return nil, errors.Errorf("unknown analyzer %q", name)
 		}
 	}
+	// Both are in registration order.
+	linters := p.engine.Linters()
 	selected := make([]docs.Analyzer, 0, len(described))
-	for _, analyzer := range described {
+	for i, analyzer := range described {
 		if len(names) > 0 && !slices.Contains(names, analyzer.Name) {
 			continue
 		}
-		analyzer.Enabled = p.file.Enabled(config.Linter{Name: analyzer.Name, Group: analyzer.Group, Default: analyzer.EnabledByDefault})
+		analyzer.Enabled = p.file.Enabled(linters[i])
 		analyzer.Source = p.source(analyzer.Source)
 		selected = append(selected, analyzer)
 	}

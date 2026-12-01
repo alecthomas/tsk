@@ -123,12 +123,16 @@ func TestEnabled(t *testing.T) {
 		{Name: "SelectDisableAllIgnoresConfig", Text: "disable-all = true\nenable = [\"b\"]", Selection: config.Selection{DisableAll: true, Enable: []string{"a"}}, Enabled: []string{"a"}},
 		{Name: "SelectDisableWinsOverEnable", Selection: config.Selection{Enable: []string{"a"}, Disable: []string{"a"}}, Enabled: []string{"b"}},
 		{Name: "SelectDisableAllDisableWinsOverEnable", Selection: config.Selection{DisableAll: true, Enable: []string{"a", "b"}, Disable: []string{"a"}}, Enabled: []string{"b"}},
+		{Name: "DisableAllEnableLocal", Text: "disable-all = true\nenable-local = true", Enabled: []string{"a"}},
+		{Name: "EnableLocalDisableGroup", Text: "disable-all = true\nenable-local = true\ndisable = [\"g\"]"},
+		{Name: "EnableLocalEnable", Text: "disable-all = true\nenable-local = true\nenable = [\"b\"]", Enabled: []string{"a", "b"}},
+		{Name: "SelectDisableAllIgnoresEnableLocal", Text: "disable-all = true\nenable-local = true", Selection: config.Selection{DisableAll: true, Enable: []string{"b"}}, Enabled: []string{"b"}},
 		{Name: "EnableAllWithDisableAll", Text: "enable-all = true\ndisable-all = true", Error: "test.toml: enable-all and disable-all cannot both be true"},
 		{Name: "EnableAndDisable", Text: "enable = [\"a\"]\ndisable = [\"a\"]", Error: `test.toml: "a" is in both enable and disable`},
 		{Name: "DisableAllNotBool", Text: `disable-all = "yes"`, Error: "test.toml:1:15: toml: cannot decode TOML string"},
 	}
-	// a and c are in group g; c is off by default.
-	linters := []config.Linter{{Name: "a", Group: "g", Default: true}, {Name: "b", Default: true}, {Name: "c", Group: "g"}}
+	// a and c are in group g; c is off by default; a is local.
+	linters := []config.Linter{{Name: "a", Group: "g", Default: true, Local: true}, {Name: "b", Default: true}, {Name: "c", Group: "g"}}
 	for _, test := range tests {
 		t.Run(test.Name, func(t *testing.T) {
 			file, err := config.Parse("test.toml", test.Text)

@@ -2,6 +2,7 @@ package golangci_test
 
 import (
 	"bytes"
+	"io"
 	"log/slog"
 	"os"
 	"path/filepath"
@@ -430,4 +431,14 @@ lines = 100
 	err = golangci.Import(log, &warnings, golangci.Config{}, dir, path, analyzers())
 	assert.EqualError(t, err, strconv.Quote(path)+" has settings besides imports and replace; pass --force to replace it")
 	assert.NoError(t, golangci.Import(log, &warnings, golangci.Config{Force: true}, dir, path, analyzers()))
+}
+
+func TestImportKeepsEnableLocal(t *testing.T) {
+	dir := t.TempDir()
+	path := filepath.Join(dir, ".tsk", "config.toml")
+	assert.NoError(t, os.MkdirAll(filepath.Dir(path), 0o750))
+	assert.NoError(t, os.WriteFile(path, []byte("enable-local = true\n"), 0o600))
+	assert.NoError(t, os.WriteFile(filepath.Join(dir, ".golangci.yml"), []byte("version: \"2\"\n"), 0o600))
+	err := golangci.Import(slog.New(slog.DiscardHandler), io.Discard, golangci.Config{}, dir, path, analyzers())
+	assert.EqualError(t, err, strconv.Quote(path)+" has settings besides imports and replace; pass --force to replace it")
 }

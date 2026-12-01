@@ -33,7 +33,10 @@ type File struct {
 	Disable    []string          `toml:"disable" help:"Analyzers and groups that do not run. Naming an analyzer wins over naming its group."`
 	DisableAll bool              `toml:"disable-all" help:"Turn every analyzer off except those enable names."`
 	EnableAll  bool              `toml:"enable-all" help:"Turn every analyzer on except those disable names and those off by default."`
-	Enable     []string          `toml:"enable" help:"Analyzers and groups that run. An analyzer off by default runs only if named itself, not by its group. Naming an analyzer wins over naming its group."`
+	// EnableLocal is how a project runs its own scripts without listing them,
+	// usually with disable-all, so imports supply only what enable names.
+	EnableLocal bool     `toml:"enable-local" help:"Turn on every analyzer defined in the scripts directory, rather than in an import, except those disable names and those off by default. Naming an analyzer or its group wins over this."`
+	Enable      []string `toml:"enable" help:"Analyzers and groups that run. An analyzer off by default runs only if named itself, not by its group. Naming an analyzer wins over naming its group."`
 	// LintGenerated keeps findings in generated files, which golangci-lint
 	// also drops by default.
 	LintGenerated bool     `toml:"lint-generated" help:"Report findings in generated files, which are skipped by default."`
@@ -92,6 +95,9 @@ type Linter struct {
 	// Default is false for an analyzer that runs only when enable names it,
 	// not its group, and not with enable-all.
 	Default bool
+	// Local is true for an analyzer defined in the scripts directory rather
+	// than in an import.
+	Local bool
 }
 
 // Enabled reports whether the config runs an analyzer. Naming the analyzer
@@ -109,6 +115,8 @@ func (f File) Enabled(linter Linter) bool {
 	case grouped(f.Disable):
 		return false
 	case grouped(f.Enable):
+		return true
+	case f.EnableLocal && linter.Local:
 		return true
 	case f.EnableAll:
 		return true
@@ -136,7 +144,7 @@ type LintSelection struct {
 // SelectLint returns the config with a lint selection applied over it.
 func (f File) SelectLint(s LintSelection) File {
 	if s.EnableAll {
-		f.Disable, f.DisableAll, f.EnableAll, f.Enable = nil, false, true, nil
+		f.Disable, f.DisableAll, f.EnableAll, f.EnableLocal, f.Enable = nil, false, true, false, nil
 	}
 	return f.Select(s.Selection)
 }
@@ -161,7 +169,7 @@ func (f File) SelectTest(s TestSelection) File {
 // over --enable, which wins over --disable-all and the config file's lists.
 func (f File) Select(s Selection) File {
 	if s.DisableAll {
-		f.Disable, f.DisableAll, f.EnableAll, f.Enable = nil, true, false, nil
+		f.Disable, f.DisableAll, f.EnableAll, f.EnableLocal, f.Enable = nil, true, false, false, nil
 	}
 	f.Enable = without(slices.Concat(f.Enable, s.Enable), s.Disable)
 	f.Disable = slices.Concat(without(f.Disable, s.Enable), s.Disable)

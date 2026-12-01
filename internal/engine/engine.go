@@ -99,13 +99,15 @@ func (e *Engine) Names() []string {
 func (e *Engine) Linters() []config.Linter {
 	linters := make([]config.Linter, len(e.metadata))
 	for i, metadata := range e.metadata {
-		linters[i] = linter(metadata)
+		linters[i] = e.linter(metadata)
 	}
 	return linters
 }
 
-func linter(metadata vm.Metadata) config.Linter {
-	return config.Linter{Name: metadata.Name, Group: metadata.Group, Default: metadata.EnabledByDefault}
+func (e *Engine) linter(metadata vm.Metadata) config.Linter {
+	source, ok := e.program.Source(metadata.Module)
+	local := ok && !e.program.IsLibrary(source)
+	return config.Linter{Name: metadata.Name, Group: metadata.Group, Default: metadata.EnabledByDefault, Local: local}
 }
 
 // Groups returns the analyzers' groups, sorted.
@@ -243,7 +245,7 @@ func (e *Engine) Analyzers(file config.File, mainModules []string) ([]*analysis.
 	}
 	var enabled []*analysis.Analyzer
 	for _, metadata := range e.metadata {
-		if file.Enabled(linter(metadata)) {
+		if file.Enabled(e.linter(metadata)) {
 			enabled = append(enabled, analyzers[metadata.Name])
 		}
 	}

@@ -745,6 +745,21 @@ func TestGroupsAndDefaults(t *testing.T) {
 	}
 }
 
+func TestEnableLocal(t *testing.T) {
+	e, err := engine.Load(t.Context(), slog.New(slog.DiscardHandler), []compile.Source{
+		{Name: "github.com/acme/a", Library: true, FS: mapFS(map[string]string{"a.ts": groupScript("a", "")})},
+		{Name: "project", FS: mapFS(map[string]string{"b.ts": groupScript("b", "")})},
+	})
+	assert.NoError(t, err)
+	analyzers, err := e.Analyzers(config.File{DisableAll: true, EnableLocal: true}, nil)
+	assert.NoError(t, err)
+	var names []string
+	for _, analyzer := range analyzers {
+		names = append(names, analyzer.Name)
+	}
+	assert.Equal(t, []string{"b"}, names)
+}
+
 func TestInvalidGroups(t *testing.T) {
 	tests := []struct {
 		Name    string

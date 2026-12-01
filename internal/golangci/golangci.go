@@ -92,7 +92,7 @@ func Find(dir string) (path string, found bool) {
 // onlyImports reports whether a config file sets nothing but imports and
 // replace, so replacing it loses nothing.
 func onlyImports(file config.File) bool {
-	return len(file.Tables) == 0 && len(file.Disable) == 0 && !file.DisableAll && len(file.Enable) == 0 &&
+	return len(file.Tables) == 0 && len(file.Disable) == 0 && !file.DisableAll && !file.EnableLocal && len(file.Enable) == 0 &&
 		!file.LintGenerated && !file.NoTests && len(file.SkipTests) == 0 && len(file.Exclude) == 0 && len(file.ExcludePaths) == 0
 }
 
